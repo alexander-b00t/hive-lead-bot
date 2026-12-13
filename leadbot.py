@@ -174,8 +174,10 @@ class LeadBot:
                         lead["business"], lead["contact"], lead["deadline"], "new"])
 
     # ---- flow ------------------------------------------------------
-    def start_flow(self, chat_id, user_id):
+    def start_flow(self, chat_id, user_id, pending_service=None):
         self.sessions[user_id] = {"step": "lang"}
+        if pending_service:
+            self.sessions[user_id]["pending_service"] = pending_service
         self.send(chat_id, GREET, kb([[LANG_BTN[0]], [LANG_BTN[1]], [LANG_BTN[2]]]))
 
     def handle_update(self, upd):
@@ -194,12 +196,19 @@ class LeadBot:
         except Exception:
             pass
         if data.startswith("lang:"):
+            pending = self.sessions.get(user_id, {}).get("pending_service")
             s = {"step": "service", "lang": data[5:]}
+            if pending:
+                s["service"] = pending
+                s["step"] = "name"
             self.sessions[user_id] = s
             t = T[s["lang"]]
-            rows = [[(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[:2]],
-                    [(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[2:]]]
-            self.send(chat_id, t["need"], kb(rows))
+            if pending:
+                self.send(chat_id, t["ask_name"])
+            else:
+                rows = [[(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[:2]],
+                        [(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[2:]]]
+                self.send(chat_id, t["need"], kb(rows))
         elif data.startswith("svc:") and s.get("lang"):
             s["service"] = data[4:]
             s["step"] = "name"
@@ -212,8 +221,10 @@ class LeadBot:
         chat_id = msg["chat"]["id"]
         text = (msg.get("text") or "").strip()
         if text.lower().startswith("/start"):
-            self.sessions[user_id] = {"step": "pending_reset"}  # сброс
-            self.start_flow(chat_id, user_id)
+            parts = text.split(maxsplit=1)
+            payload = parts[1].strip().lower() if len(parts) > 1 else ""
+            pending = payload if payload in SVC_KEYS else None
+            self.start_flow(chat_id, user_id, pending_service=pending)
             return
         if text.lower().startswith("/cancel"):
             self.sessions.pop(user_id, None)

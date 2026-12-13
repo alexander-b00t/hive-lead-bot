@@ -147,6 +147,25 @@ def run():
     n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
     check("RU lead saved (3 total)", n_rows == 3)
 
+    # --- deep-link /start payload (issue #2) ------------------------
+    bot.handle_update(msg(7, "/start landing"))
+    check("deeplink greet", "Choose your language" in last_text())
+    bot.handle_update(cb(7, "lang:en"))
+    check("deeplink skips service menu -> ask name", last_text() == "What's your name?")
+    bot.handle_update(msg(7, "Deep Link"))
+    bot.handle_update(msg(7, "Test business"))
+    bot.handle_update(msg(7, "@deep_link"))
+    bot.handle_update(msg(7, "ASAP"))
+    check("deeplink done", "passed to the team" in last_text())
+    with open(tmp_csv, encoding="utf-8") as f:
+        rows_dl = list(csv.reader(f))
+    check("deeplink service preselected", rows_dl[-1][2] == "Landing page")
+    bot.handle_update(msg(8, "/start bogus"))
+    bot.handle_update(cb(8, "lang:en"))
+    check("deeplink invalid payload -> service menu", "What do you need" in last_text())
+    n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
+    check("deeplink lead saved (4 total)", n_rows == 4)
+
     print(f"\nsent={len(sent)} posts={len(posts)} rows={n_rows}")
     print("RESULT: " + ("ALL PASS" if not fails else "FAILURES: " + "; ".join(fails)))
     return 0 if not fails else 1
