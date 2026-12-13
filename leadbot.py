@@ -91,6 +91,11 @@ GREET = ("Привіт! Hi! Привет! Hive Studio — сайти та бот
          "Обери мову / Choose your language / Выбери язык:")
 LANG_BTN = [("🇺🇦 Українська", "lang:uk"), ("🇬🇧 English", "lang:en"), ("🇷🇺 Русский", "lang:ru")]
 SVC_KEYS = ["vizitka", "landing", "booking", "shop"]
+HELP = {
+ "uk": "Hive Studio — заявки на сайти та Telegram-боти.\n/start — почати заявку\n/menu — меню послуг\n/cancel — скинути\nАбо просто напишіть повідомлення — передамо команді.",
+ "en": "Hive Studio — requests for websites & Telegram bots.\n/start — start a request\n/menu — services menu\n/cancel — reset\nOr just send a message — we'll pass it to the team.",
+ "ru": "Hive Studio — заявки на сайты и Telegram-боты.\n/start — начать заявку\n/menu — меню услуг\n/cancel — сброс\nИли просто напишите сообщение — передадим команде.",
+}
 
 
 def load_token():
@@ -180,6 +185,12 @@ class LeadBot:
             self.sessions[user_id]["pending_service"] = pending_service
         self.send(chat_id, GREET, kb([[LANG_BTN[0]], [LANG_BTN[1]], [LANG_BTN[2]]]))
 
+    def send_service_menu(self, chat_id, lang):
+        t = T[lang]
+        rows = [[(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[:2]],
+                [(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[2:]]]
+        self.send(chat_id, t["need"], kb(rows))
+
     def handle_update(self, upd):
         if "callback_query" in upd:
             self.handle_callback(upd["callback_query"])
@@ -229,6 +240,19 @@ class LeadBot:
         if text.lower().startswith("/cancel"):
             self.sessions.pop(user_id, None)
             self.send(chat_id, T["uk"]["reset"])
+            return
+        if text.lower().startswith("/help"):
+            lang = self.sessions.get(user_id, {}).get("lang", "uk")
+            self.send(chat_id, HELP[lang])
+            return
+        if text.lower().startswith("/menu"):
+            s = self.sessions.get(user_id)
+            if s and s.get("lang"):
+                s["step"] = "service"
+                s.pop("pending_service", None)
+                self.send_service_menu(chat_id, s["lang"])
+            else:
+                self.start_flow(chat_id, user_id)
             return
         s = self.sessions.get(user_id)
         if not s or "lang" not in s:

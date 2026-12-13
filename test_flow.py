@@ -166,6 +166,19 @@ def run():
     n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
     check("deeplink lead saved (4 total)", n_rows == 4)
 
+    # --- /help + /menu (issue #3) -----------------------------------
+    bot.handle_update(msg(9, "/help"))
+    check("help lists commands", "/start" in last_text() and "/cancel" in last_text())
+    bot.handle_update(msg(10, "/start"))
+    bot.handle_update(cb(10, "lang:en"))
+    bot.handle_update(cb(10, "svc:booking"))
+    bot.handle_update(msg(10, "/menu"))
+    check("menu returns to service menu", "What do you need" in last_text() and "svc:landing" in sent[-1][2])
+    bot.handle_update(msg(11, "/menu"))
+    check("menu without lang -> lang picker", "Choose your language" in last_text())
+    n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
+    check("commands create no leads (still 4)", n_rows == 4)
+
     print(f"\nsent={len(sent)} posts={len(posts)} rows={n_rows}")
     print("RESULT: " + ("ALL PASS" if not fails else "FAILURES: " + "; ".join(fails)))
     return 0 if not fails else 1
