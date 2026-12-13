@@ -68,8 +68,28 @@ T = {  # тексты UA/EN
   "reset": "Reset. Let's start over:",
   "post_hdr": "📝 NEW LEAD (lead-bot)\n",
  },
+ "ru": {
+  "greet": "Привет! Я бот Hive Studio — делаем сайты и Telegram-боты для малого бизнеса. Выбери язык / Choose your language:",
+  "lang_q": "Язык:",
+  "need": "Что вам нужно?",
+  "svc_names": {"vizitka": "Сайт-визитка", "landing": "Лендинг", "booking": "Бот записи", "shop": "Бот-магазин"},
+  "ask_name": "Как вас зовут?",
+  "ask_business": "Расскажите кратко о бизнесе: чем занимаетесь?",
+  "ask_contact": "Куда ответить? Telegram @ник или телефон.",
+  "bad_contact": "Не похоже на @ник или телефон. Попробуйте ещё раз (напр. @john_doe или +380 67 123 45 67).",
+  "ask_deadline": "Когда удобно стартовать? (напр. «как можно скорее», «через 2 недели»)",
+  "done": "Спасибо! ⭐ Заявка передана команде — ответим в течение дня.",
+  "bad_name": "Имя выглядит странно. Напишите, пожалуйста, ещё раз (2-60 символов).",
+  "too_long": "Слишком длинно — напишите, пожалуйста, короче (до 500 символов).",
+  "idle": "Напишите /start, чтобы оставить заявку.",
+  "reset": "Сбросили. Начнём сначала:",
+  "post_hdr": "📝 НОВАЯ ЗАЯВКА (лид-бот)\n",
+ },
 }
-LANG_BTN = [("🇺🇦 Українська", "lang:uk"), ("🇬🇧 English", "lang:en")]
+GREET = ("Привіт! Hi! Привет! Hive Studio — сайти та боти для малого бізнесу / "
+         "websites & bots for small business / сайты и боты для малого бизнеса.\n"
+         "Обери мову / Choose your language / Выбери язык:")
+LANG_BTN = [("🇺🇦 Українська", "lang:uk"), ("🇬🇧 English", "lang:en"), ("🇷🇺 Русский", "lang:ru")]
 SVC_KEYS = ["vizitka", "landing", "booking", "shop"]
 
 
@@ -156,7 +176,7 @@ class LeadBot:
     # ---- flow ------------------------------------------------------
     def start_flow(self, chat_id, user_id):
         self.sessions[user_id] = {"step": "lang"}
-        self.send(chat_id, T["uk"]["greet"], kb([[LANG_BTN[0]], [LANG_BTN[1]]]))
+        self.send(chat_id, GREET, kb([[LANG_BTN[0]], [LANG_BTN[1]], [LANG_BTN[2]]]))
 
     def handle_update(self, upd):
         if "callback_query" in upd:
@@ -201,7 +221,7 @@ class LeadBot:
             return
         s = self.sessions.get(user_id)
         if not s or "lang" not in s:
-            self.send(chat_id, T["uk"]["idle"], kb([[LANG_BTN[0]], [LANG_BTN[1]]]))
+            self.send(chat_id, T["uk"]["idle"], kb([[LANG_BTN[0]], [LANG_BTN[1]], [LANG_BTN[2]]]))
             return
         t = T[s["lang"]]
         if not text:

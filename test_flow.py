@@ -126,6 +126,27 @@ def run():
 
     n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
     check("exactly 2 leads saved", n_rows == 2)
+
+    # --- RU path (issue #1) -----------------------------------------
+    bot.handle_update(msg(6, "/start"))
+    check("RU lang button offered", "lang:ru" in sent[-1][2])
+    bot.handle_update(cb(6, "lang:ru"))
+    check("RU services menu", "Что вам нужно" in last_text() and "svc:booking" in sent[-1][2])
+    bot.handle_update(cb(6, "svc:landing"))
+    check("RU ask name", last_text() == "Как вас зовут?")
+    bot.handle_update(msg(6, "Анна Смирнова"))
+    bot.handle_update(msg(6, "Салон красоты в Киеве"))
+    bot.handle_update(msg(6, "@anna_sm"))
+    check("RU ask deadline", "Когда удобно стартовать" in last_text())
+    bot.handle_update(msg(6, "как можно скорее"))
+    check("RU done", "передана команде" in last_text())
+    with open(tmp_csv, encoding="utf-8") as f:
+        rows_ru = list(csv.reader(f))
+    check("RU lead lang+service", rows_ru[-1][1] == "ru" and rows_ru[-1][2] == "Лендинг")
+    check("RU sales header", "НОВАЯ ЗАЯВКА" in posts[-1])
+    n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
+    check("RU lead saved (3 total)", n_rows == 3)
+
     print(f"\nsent={len(sent)} posts={len(posts)} rows={n_rows}")
     print("RESULT: " + ("ALL PASS" if not fails else "FAILURES: " + "; ".join(fails)))
     return 0 if not fails else 1
