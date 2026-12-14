@@ -96,6 +96,9 @@ HELP = {
  "en": "Hive Studio — requests for websites & Telegram bots.\n/start — start a request\n/menu — services menu\n/cancel — reset\nOr just send a message — we'll pass it to the team.",
  "ru": "Hive Studio — заявки на сайты и Telegram-боты.\n/start — начать заявку\n/menu — меню услуг\n/cancel — сброс\nИли просто напишите сообщение — передадим команде.",
 }
+FREE_ACK = ("Дякуємо! Передали команді — відповімо протягом дня.\n"
+            "Thanks! Passed to the team — we'll reply within a day.\n"
+            "Спасибо! Передали команде — ответим в течение дня.")
 
 
 def load_token():
@@ -191,6 +194,15 @@ class LeadBot:
                 [(t["svc_names"][k], "svc:" + k) for k in SVC_KEYS[2:]]]
         self.send(chat_id, t["need"], kb(rows))
 
+    def post_free_message(self, chat_id, user_id, msg, text):
+        frm = msg.get("from", {})
+        who = frm.get("username") or frm.get("first_name") or str(user_id)
+        body = f"💬 СООБЩЕНИЕ (лид-бот)\nfrom: {who}\nchat_id: {chat_id}\n{text}"
+        try:
+            self.post(body)
+        except Exception:
+            pass
+
     def handle_update(self, upd):
         if "callback_query" in upd:
             self.handle_callback(upd["callback_query"])
@@ -256,7 +268,11 @@ class LeadBot:
             return
         s = self.sessions.get(user_id)
         if not s or "lang" not in s:
-            self.send(chat_id, T["uk"]["idle"], kb([[LANG_BTN[0]], [LANG_BTN[1]], [LANG_BTN[2]]]))
+            if text:
+                self.post_free_message(chat_id, user_id, msg, text)
+                self.send(chat_id, FREE_ACK)
+            else:
+                self.send(chat_id, T["uk"]["idle"], kb([[LANG_BTN[0]], [LANG_BTN[1]], [LANG_BTN[2]]]))
             return
         t = T[s["lang"]]
         if not text:

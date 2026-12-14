@@ -179,6 +179,14 @@ def run():
     n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
     check("commands create no leads (still 4)", n_rows == 4)
 
+    # --- free-text routing to sales (issue #4) ----------------------
+    posts_before = len(posts)
+    bot.handle_update(msg(12, "Здравствуйте, сколько стоит лендинг?"))
+    check("free text routed to sales", len(posts) == posts_before + 1 and "лендинг" in posts[-1])
+    check("free text auto-reply", "в течение дня" in last_text())
+    n_rows = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
+    check("free text is not a lead (still 4)", n_rows == 4)
+
     print(f"\nsent={len(sent)} posts={len(posts)} rows={n_rows}")
     print("RESULT: " + ("ALL PASS" if not fails else "FAILURES: " + "; ".join(fails)))
     return 0 if not fails else 1
