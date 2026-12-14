@@ -110,9 +110,10 @@ def run():
     bot.handle_update(cb(4, "svc:booking"))
     bot.handle_update(msg(4, "/start"))
     check("restart resets", "Choose your language" in last_text())
-    n_posts = len(posts)
+    n_rows_pre = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
     bot.handle_update(msg(4, "random text"))
-    check("no stray lead", len(posts) == n_posts)
+    n_rows_post = sum(1 for _ in open(tmp_csv, encoding="utf-8")) - 1
+    check("no stray lead", n_rows_post == n_rows_pre)
 
     # валидация имени
     bot.handle_update(msg(5, "/start"))
