@@ -199,7 +199,7 @@ class LeadBot:
         who = frm.get("username") or frm.get("first_name") or str(user_id)
         body = f"💬 СООБЩЕНИЕ (лид-бот)\nfrom: {who}\nchat_id: {chat_id}\n{text}"
         try:
-            self.post(body)
+            self.post_to_sales(body)
         except Exception:
             pass
 

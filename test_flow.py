@@ -102,7 +102,7 @@ def run():
     bot.handle_update(msg(3, "/cancel"))
     check("cancel clears session", 3 not in bot.sessions)
     bot.handle_update(msg(3, "щось не в flow"))
-    check("idle hint", "/start" in last_text())
+    check("free text ack (outside flow)", "протягом дня" in last_text() or "within a day" in last_text())
 
     # /start сброс уже идущего flow
     bot.handle_update(msg(4, "/start"))
